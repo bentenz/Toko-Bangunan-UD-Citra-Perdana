@@ -66,7 +66,9 @@
                 <th class="px-4 py-3 w-10 text-center">#</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100" id="tbodyBeli">
+            <tbody class="divide-y divide-slate-100" id="tbodyBeli"
+                   data-barang="<%= JSON.stringify(barangList) %>"
+                   data-preselect="<%= typeof preselectedBarangId !== 'undefined' ? preselectedBarangId : 0 %>">
               <!-- Baris di-generate JS -->
             </tbody>
           </table>
@@ -92,8 +94,9 @@
 </div>
 
 <script>
-  const barangListBeli = <%- JSON.stringify(barangList) %>;
-  const preselectedBarangId = <%= typeof preselectedBarangId !== 'undefined' ? preselectedBarangId : 0 %>;
+  const tbodyBeliEl = document.getElementById('tbodyBeli');
+  const barangListBeli = JSON.parse(tbodyBeliEl?.dataset?.barang || '[]');
+  const preselectedBarangId = Number(tbodyBeliEl?.dataset?.preselect || 0);
   let rowCountBeli = 0;
 
   function formatRupiah(num) {
