@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %></title>
+  <link rel="icon" type="image/png" href="/images/logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 relative overflow-hidden bg-gradient-to-b from-[#082f49] via-[#0c4a6e] to-[#0284c7]">
+
+  <!-- Illustrated Construction & Architectural Blueprint Background -->
+  <div class="absolute inset-0 pointer-events-none overflow-hidden">
+    <!-- Subtle Architectural Blueprint Grid -->
+    <div class="absolute inset-0 opacity-[0.08]" style="background-image: linear-gradient(to right, #bae6fd 1px, transparent 1px), linear-gradient(to bottom, #bae6fd 1px, transparent 1px); background-size: 40px 40px;"></div>
+
+    <!-- Construction Skyline, Tower Cranes & Buildings SVG -->
+    <svg class="absolute bottom-0 left-0 w-full h-[65vh]" preserveAspectRatio="xMidYMax slice" viewBox="0 0 1440 520" fill="none">
+      <!-- Distant City / Construction Horizon -->
+      <path d="M0 430 L120 430 L120 350 L210 350 L210 410 L320 410 L320 330 L430 330 L430 430 L1020 430 L1020 340 L1130 340 L1130 390 L1260 390 L1260 315 L1370 315 L1370 430 L1440 430 L1440 520 L0 520 Z" fill="#075985" fill-opacity="0.42"/>
+
+      <!-- Left Tower Crane -->
+      <g stroke="#38bdf8" stroke-opacity="0.35" stroke-width="2.5">
+        <!-- Crane Mast -->
+        <rect x="165" y="135" width="22" height="335" fill="#0c4a6e" fill-opacity="0.5"/>
+        <path d="M165 165 L187 195 M187 165 L165 195 M165 215 L187 245 M187 215 L165 245 M165 265 L187 295 M187 265 L165 295 M165 315 L187 345 M187 315 L165 345"/>
+        <!-- Crane Jib (Boom) -->
+        <polygon points="95,135 176,108 395,135" fill="none"/>
+        <line x1="95" y1="135" x2="395" y2="135" stroke-width="3.5"/>
+        <line x1="176" y1="108" x2="176" y2="135"/>
+        <!-- Counterweight -->
+        <rect x="102" y="137" width="28" height="16" fill="#0284c7" fill-opacity="0.55"/>
+        <!-- Cable & Hook -->
+        <line x1="345" y1="135" x2="345" y2="235" stroke-dasharray="4 3"/>
+        <rect x="332" y="235" width="26" height="14" rx="2" fill="#38bdf8" fill-opacity="0.4"/>
+      </g>
+
+      <!-- Right Tower Crane -->
+      <g stroke="#7dd3fc" stroke-opacity="0.35" stroke-width="2.5">
+        <rect x="1220" y="95" width="24" height="375" fill="#0c4a6e" fill-opacity="0.5"/>
+        <path d="M1220 125 L1244 155 M1244 125 L1220 155 M1220 175 L1244 205 M1244 175 L1220 205 M1220 225 L1244 255 M1244 225 L1220 255 M1220 275 L1244 305 M1244 275 L1220 305"/>
+        <polygon points="1010,95 1232,68 1335,95" fill="none"/>
+        <line x1="1010" y1="95" x2="1335" y2="95" stroke-width="3.5"/>
+        <rect x="1298" y="97" width="30" height="16" fill="#0284c7" fill-opacity="0.55"/>
+        <line x1="1065" y1="95" x2="1065" y2="205" stroke-dasharray="4 3"/>
+        <rect x="1050" y="205" width="30" height="16" rx="2" fill="#fde68a" fill-opacity="0.55"/>
+      </g>
+
+      <!-- Foreground Buildings & House Roofs (Material & Construction Silhouette) -->
+      <rect x="0" y="458" width="1440" height="62" fill="#082f49"/>
+
+      <!-- Left Building Under Construction (Exposed Steel Frame) -->
+      <rect x="58" y="340" width="94" height="120" fill="#082f49" stroke="#38bdf8" stroke-opacity="0.25" stroke-width="2"/>
+      <line x1="58" y1="380" x2="152" y2="380" stroke="#38bdf8" stroke-opacity="0.25" stroke-width="2"/>
+      <line x1="58" y1="420" x2="152" y2="420" stroke="#38bdf8" stroke-opacity="0.25" stroke-width="2"/>
+      <rect x="74" y="392" width="16" height="16" rx="2" fill="#fde68a" fill-opacity="0.75"/>
+      <rect x="112" y="392" width="16" height="16" rx="2" fill="#7dd3fc" fill-opacity="0.6"/>
+
+      <!-- Gabled House Frame Left-Center -->
+      <polygon points="215,405 268,365 321,405" fill="#0c4a6e" stroke="#38bdf8" stroke-opacity="0.3" stroke-width="2"/>
+      <rect x="225" y="405" width="86" height="55" fill="#082f49"/>
+      <rect x="242" y="420" width="14" height="14" rx="2" fill="#fde68a" fill-opacity="0.8"/>
+      <rect x="278" y="420" width="14" height="14" rx="2" fill="#bae6fd" fill-opacity="0.6"/>
+
+      <!-- Right Modern Building & Roof Silhouette -->
+      <rect x="1095" y="320" width="98" height="140" fill="#082f49" stroke="#38bdf8" stroke-opacity="0.25" stroke-width="2"/>
+      <rect x="1114" y="344" width="14" height="16" rx="2" fill="#fde68a" fill-opacity="0.8"/>
+      <rect x="1140" y="344" width="14" height="16" rx="2" fill="#7dd3fc" fill-opacity="0.65"/>
+      <rect x="1166" y="344" width="14" height="16" rx="2" fill="#fde68a" fill-opacity="0.65"/>
+      <rect x="1114" y="376" width="14" height="16" rx="2" fill="#7dd3fc" fill-opacity="0.65"/>
+      <rect x="1140" y="376" width="14" height="16" rx="2" fill="#fde68a" fill-opacity="0.85"/>
+
+      <!-- Stacked Bricks / Materials Silhouette Bottom Right -->
+      <g fill="#0c4a6e" stroke="#38bdf8" stroke-opacity="0.28" stroke-width="1.5">
+        <rect x="1285" y="438" width="38" height="20" rx="2"/>
+        <rect x="1328" y="438" width="38" height="20" rx="2"/>
+        <rect x="1306" y="416" width="38" height="20" rx="2"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Main Auth Wrapper -->
+  <div class="w-full max-w-[430px] relative z-10">
+
+    <!-- Top Brand Header (Outside Card, Matching Reference) -->
+    <div class="flex items-center justify-between px-1 mb-5">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-white p-1 shadow-lg shadow-sky-950/30 flex items-center justify-center overflow-hidden">
+          <img src="/images/logo.png" alt="Logo Toko Bangunan Citra Perdana" class="w-full h-full object-contain">
+        </div>
+        <div>
+          <h1 class="text-white font-extrabold text-lg leading-tight tracking-tight">Citra Perdana</h1>
+          <p class="text-sky-200/90 text-xs font-medium">Toko Bangunan &amp; Material</p>
+        </div>
+      </div>
+
+      <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center text-white shadow-sm" title="Sistem Informasi Manajemen & POS">
+        <i class="fa-solid fa-helmet-safety text-sm"></i>
+      </div>
+    </div>
+
+    <!-- Crisp White Login Card -->
+    <div class="bg-[#fcfdfe] rounded-2xl shadow-[0_24px_60px_rgba(8,47,73,0.45)] border border-white/60 p-7 sm:p-8">
+
+      <div class="mb-6">
+        <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Masuk ke Citra Perdana</h2>
+        <p class="text-xs text-slate-500 mt-1">Kelola inventori material, kasir POS, dan laporan toko dengan nyaman.</p>
+      </div>
+
+      <% if (flash) { %>
+        <div class="mb-5 p-3 rounded-xl flex items-center gap-2.5 text-xs font-semibold <%= flash.type === 'error' ? 'bg-rose-50 border border-rose-200 text-rose-700' : 'bg-emerald-50 border border-emerald-200 text-emerald-700' %>">
+          <i class="fa-solid <%= flash.type === 'error' ? 'fa-circle-xmark text-rose-500' : 'fa-circle-check text-emerald-500' %>"></i>
+          <span><%= flash.message %></span>
+        </div>
+      <% } %>
+
+      <form action="/login" method="post" class="space-y-4">
+        <div>
+          <label for="inputEmail" class="block text-xs font-bold text-slate-700 mb-1.5">Alamat Email</label>
+          <input type="email" name="email" id="inputEmail" placeholder="nama@email.com" required autofocus
+                 class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-slate-800 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all">
+        </div>
+
+        <div>
+          <label for="inputPassword" class="block text-xs font-bold text-slate-700 mb-1.5">Kata Sandi</label>
+          <div class="relative">
+            <input type="password" name="password" id="inputPassword" placeholder="Masukkan kata sandi" required
+                   class="w-full px-3.5 py-2.5 pr-10 bg-white border border-slate-200 rounded-xl text-slate-800 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all">
+            <button type="button" onclick="togglePassword()" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-sky-600 transition-colors" title="Tampilkan/Sembunyikan sandi">
+              <i id="eyeIcon" class="fa-regular fa-eye text-xs"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-0.5 text-xs">
+          <label class="inline-flex items-center gap-2 text-slate-600 cursor-pointer select-none">
+            <input type="checkbox" name="remember" class="w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500">
+            <span>Ingat saya</span>
+          </label>
+          <button type="button" onclick="alert('Silakan hubungi Administrator Toko Bangunan Citra Perdana untuk melakukan reset kata sandi akun Anda.')" class="font-semibold text-sky-600 hover:text-sky-700 transition-colors">
+            Lupa kata sandi?
+          </button>
+        </div>
+
+        <button type="submit"
+                class="w-full py-3 px-4 bg-sky-500 hover:bg-sky-600 active:bg-sky-700 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md shadow-sky-500/25 transition-all mt-2">
+          Masuk
+        </button>
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-slate-100 text-center">
+        <p class="text-[11px] text-slate-400">
+          Sistem Informasi Manajemen &bull; <span class="font-semibold text-slate-600">Toko Bangunan Citra Perdana</span>
+        </p>
+      </div>
+
+    </div>
+
+    <!-- Subtle Footer Credit -->
+    <p class="text-center text-[11px] text-sky-100/80 mt-5">
+      UAS Pemrograman Web &bull; <strong class="text-white">Adrian Ramadhan</strong> (231011402996)
+    </p>
+
+  </div>
+
+  <script>
+    function togglePassword() {
+      const input = document.getElementById('inputPassword');
+      const icon = document.getElementById('eyeIcon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+      } else {
+        input.type = 'password';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+      }
+    }
+  </script>
+</body>
+</html>

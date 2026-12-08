@@ -1,0 +1,10 @@
+node_modules/
+.env
+tes_api_key.txt
+post_snap_api_key.txt
+*.zip
+*.docx
+*.pod
+*.pdf
+*.log
+.DS_Store

@@ -1,0 +1,162 @@
+<%- include('../layouts/header') %>
+
+<div class="space-y-6">
+
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h3 class="text-xl font-bold text-slate-800">Manajemen Pengguna & Hak Akses (RBAC)</h3>
+      <p class="text-xs text-slate-500">Kelola akun staf toko dan hak akses sistem berdasarkan peran</p>
+    </div>
+    
+    <% if (hasPermission('user.create')) { %>
+      <a href="/user/create" class="inline-flex items-center gap-2 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-md shadow-rose-600/20 transition-all">
+        <i class="fa-solid fa-user-plus text-xs"></i>
+        <span>Tambah Pengguna Baru</span>
+      </a>
+    <% } %>
+  </div>
+
+  <!-- USER TABLE -->
+  <div class="bg-white rounded-2xl border border-sky-100 shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs text-slate-600">
+        <thead class="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
+          <tr>
+            <th class="px-5 py-3.5 w-12 text-center">No</th>
+            <th class="px-5 py-3.5">Nama Lengkap</th>
+            <th class="px-5 py-3.5">Email Pengguna</th>
+            <th class="px-5 py-3.5 text-center">Peran / Role</th>
+            <th class="px-5 py-3.5 text-center">Status Akun</th>
+            <th class="px-5 py-3.5 text-center w-36">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <% users.forEach((u, idx) => { %>
+            <tr class="hover:bg-slate-50/70 transition-colors">
+              <td class="px-5 py-4 text-center font-medium text-slate-400"><%= idx + 1 %></td>
+              <td class="px-5 py-4 font-bold text-slate-800 flex items-center gap-2">
+                <div class="w-7 h-7 rounded-lg <%= u.role_slug === 'admin' ? 'bg-rose-100 text-rose-600' : (u.role_slug === 'kasir' ? 'bg-emerald-100 text-emerald-600' : 'bg-sky-100 text-sky-600') %> flex items-center justify-center font-black text-xs">
+                  <%= u.nama.charAt(0).toUpperCase() %>
+                </div>
+                <span><%= u.nama %></span>
+                <% if (currentUser?.id === u.id) { %>
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-50 text-sky-600">Anda</span>
+                <% } %>
+              </td>
+              <td class="px-5 py-4 text-slate-500"><%= u.email %></td>
+              <td class="px-5 py-4 text-center">
+                <% if (u.role_slug === 'admin') { %>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                    <i class="fa-solid fa-shield-halved text-[9px]"></i> Administrator
+                  </span>
+                <% } else if (u.role_slug === 'kasir') { %>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <i class="fa-solid fa-cash-register text-[9px]"></i> Kasir POS
+                  </span>
+                <% } else { %>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">
+                    <i class="fa-solid fa-boxes-packing text-[9px]"></i> Staf Gudang
+                  </span>
+                <% } %>
+              </td>
+              <td class="px-5 py-4 text-center">
+                <% if (u.is_active) { %>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Aktif
+                  </span>
+                <% } else { %>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500">
+                    <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Non-Aktif
+                  </span>
+                <% } %>
+              </td>
+              <td class="px-5 py-4 text-center">
+                <div class="flex items-center justify-center gap-1.5">
+                  <a href="/user/<%= u.id %>/edit" class="p-1.5 rounded-lg text-slate-400 hover:text-sky-600 hover:bg-sky-50 transition-colors" title="Edit">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                  </a>
+
+                  <% if (currentUser?.id !== u.id) { %>
+                    <form action="/user/<%= u.id %>/toggle" method="post" class="inline">
+                      <button type="submit" class="p-1.5 rounded-lg text-slate-400 hover:text-amber-600 hover:bg-amber-50 transition-colors" title="Toggle Status">
+                        <i class="fa-solid fa-power-off"></i>
+                      </button>
+                    </form>
+
+                    <form action="/user/<%= u.id %>/delete" method="post" onsubmit="return confirm('Hapus pengguna ini secara permanen?');" class="inline">
+                      <button type="submit" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Hapus">
+                        <i class="fa-solid fa-trash"></i>
+                      </button>
+                    </form>
+                  <% } %>
+                </div>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- RBAC MATRIX CARD (INTERACTIVE) -->
+  <div class="bg-white rounded-2xl border border-sky-100 shadow-sm p-6">
+    <form action="/user/rbac" method="post">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+        <div>
+          <h4 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-shield-halved text-sky-600"></i>
+            <span>Pengaturan Hak Akses (Role-Based Access Control)</span>
+          </h4>
+          <p class="text-xs text-slate-500 mt-0.5">Centang izin akses per peran untuk mengatur hak akses modul secara dinamis</p>
+        </div>
+
+        <% if (hasPermission('user.edit')) { %>
+          <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold shadow-sm transition-colors">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>Simpan Konfigurasi RBAC</span>
+          </button>
+        <% } %>
+      </div>
+
+      <div class="border border-slate-200 rounded-xl overflow-x-auto">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
+            <tr>
+              <th class="px-4 py-3">Permission / Hak Akses</th>
+              <th class="px-4 py-3">Kode Izin</th>
+              <% roles.forEach(r => { %>
+                <th class="px-4 py-3 text-center"><%= r.nama_role %></th>
+              <% }); %>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <% const permRows = typeof permissions !== 'undefined' ? permissions : []; %>
+            <% const permMap = typeof rolePermMap !== 'undefined' ? rolePermMap : {}; %>
+            <% permRows.forEach(p => { %>
+              <tr class="hover:bg-sky-50/40 transition-colors">
+                <td class="px-4 py-2.5 font-semibold text-slate-700"><%= p.nama_permission %></td>
+                <td class="px-4 py-2.5 font-mono text-[11px] text-slate-500"><%= p.slug %></td>
+                <% roles.forEach(r => { %>
+                  <td class="px-4 py-2.5 text-center">
+                    <% if (r.slug === 'admin') { %>
+                      <span class="inline-flex items-center justify-center w-5 h-5 rounded bg-emerald-100 text-emerald-700" title="Administrator selalu memiliki akses penuh">
+                        <i class="fa-solid fa-check text-[10px]"></i>
+                      </span>
+                    <% } else { %>
+                      <input type="checkbox" name="perms_<%= r.id %>" value="<%= p.id %>"
+                             <%= (permMap[r.id] && permMap[r.id].has(p.id)) ? 'checked' : '' %>
+                             class="w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500 cursor-pointer">
+                    <% } %>
+                  </td>
+                <% }); %>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </form>
+  </div>
+
+</div>
+
+<%- include('../layouts/footer') %>

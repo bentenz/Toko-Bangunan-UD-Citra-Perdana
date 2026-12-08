@@ -1,0 +1,582 @@
+<%- include('../layouts/header') %>
+
+<!-- MODERN INTERACTIVE POINT OF SALE (POS) -->
+<div class="flex flex-col lg:flex-row gap-5 lg:h-[calc(100vh-7.5rem)]">
+  
+  <!-- LEFT: PRODUCT CATALOG GRID -->
+  <div class="flex-1 flex flex-col min-w-0 bg-white rounded-2xl border border-sky-100 shadow-sm p-5 lg:h-full overflow-hidden">
+    
+    <!-- Header & Search -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-slate-100 flex-shrink-0">
+      <div>
+        <h3 class="text-base sm:text-lg font-black text-slate-800">Katalog Material Bangunan</h3>
+        <p class="text-xs text-slate-400">Klik pada material untuk memasukkan ke keranjang kasir</p>
+      </div>
+
+      <div class="relative w-full sm:w-64">
+        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400 pointer-events-none">
+          <i class="fa-solid fa-magnifying-glass text-xs"></i>
+        </span>
+        <input type="text" id="posSearch" placeholder="Cari nama atau kode..." oninput="filterMaterials()"
+               class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+      </div>
+    </div>
+
+    <!-- Category Pills Filter -->
+    <div class="flex gap-2 py-3 overflow-x-auto flex-shrink-0" id="categoryPills">
+      <button onclick="filterCategory('all', this)" class="category-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-600 text-white shadow-sm transition-all whitespace-nowrap">
+        Semua
+      </button>
+      <% kategoriList.forEach(k => { %>
+        <button onclick="filterCategory('<%= k.nama_kategori %>', this)" class="category-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all whitespace-nowrap">
+          <%= k.nama_kategori %>
+        </button>
+      <% }); %>
+    </div>
+
+    <!-- Material Cards Grid (Scrollable) -->
+    <div class="flex-1 overflow-y-auto min-h-[380px] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 pt-2 pr-1 content-start" id="materialGrid">
+      <% barangList.forEach(b => { %>
+        <div class="material-card bg-slate-50/70 hover:bg-white border border-sky-100 hover:border-sky-500/50 rounded-2xl p-4 cursor-pointer transition-all hover:shadow-md flex flex-col justify-between group <%= b.stok <= 0 ? 'opacity-60 cursor-not-allowed pointer-events-none' : '' %>"
+             data-id="<%= b.id %>"
+             data-name="<%= b.nama_barang %>"
+             data-price="<%= b.harga_jual %>"
+             data-stock="<%= b.stok %>"
+             data-unit="<%= b.singkatan || '' %>"
+             data-category="<%= b.nama_kategori || '' %>"
+             onclick="addToCart(this)">
+          
+          <div>
+            <div class="flex items-center justify-between gap-1 mb-2">
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-600 font-bold"><%= b.kode_barang %></span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full <%= b.stok <= 0 ? 'bg-rose-100 text-rose-700' : (b.stok <= b.stok_minimum ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700') %>">
+                <%= b.stok %> <%= b.singkatan || '' %>
+              </span>
+            </div>
+
+            <h5 class="text-xs font-bold text-slate-800 line-clamp-2 group-hover:text-sky-600 transition-colors"><%= b.nama_barang %></h5>
+            <p class="text-[10px] text-slate-400 mt-0.5"><%= b.nama_kategori || 'Material' %></p>
+          </div>
+
+          <div class="mt-3 pt-2 border-t border-slate-200/60 flex items-center justify-between">
+            <span class="text-xs font-black text-slate-900"><%= formatRupiah(b.harga_jual) %></span>
+            <div class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 group-hover:bg-sky-600 group-hover:text-white flex items-center justify-center transition-all text-xs">
+              <i class="fa-solid fa-plus"></i>
+            </div>
+          </div>
+
+        </div>
+      <% }); %>
+    </div>
+
+  </div>
+
+  <!-- RIGHT: CART & CHECKOUT DRAWER -->
+  <div class="w-full lg:w-[440px] xl:w-[470px] flex-shrink-0 bg-white rounded-2xl border border-sky-100 shadow-sm flex flex-col lg:h-full overflow-y-auto">
+    
+    <!-- Cart Header -->
+    <div class="p-4 sm:p-5 border-b border-slate-100 flex-shrink-0">
+      <div class="flex items-center justify-between">
+        <h4 class="text-base font-black text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-cart-shopping text-sky-600"></i>
+          <span>Keranjang Belanja</span>
+        </h4>
+        <button onclick="clearCart()" class="text-xs font-semibold text-rose-500 hover:text-rose-700">Kosongkan</button>
+      </div>
+
+      <!-- Faktur & Pembeli -->
+      <div class="grid grid-cols-2 gap-2.5 mt-3">
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">No. Faktur</label>
+          <input type="text" id="posFaktur" value="<%= noFaktur %>" readonly
+                 class="w-full px-3 py-2 bg-slate-100 rounded-lg text-xs font-mono font-bold text-slate-700 border-0">
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Nama Pembeli</label>
+          <input type="text" id="posPembeli" value="Pelanggan Umum" placeholder="Nama..."
+                 class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-sky-500">
+        </div>
+      </div>
+    </div>
+
+    <!-- Cart Item List (Scrollable with generous min-height) -->
+    <div class="flex-1 min-h-[220px] overflow-y-auto p-4 space-y-3 divide-y divide-slate-100" id="cartList">
+      <div class="h-full min-h-[180px] flex flex-col items-center justify-center text-slate-300 py-8" id="cartEmptyState">
+        <i class="fa-solid fa-cart-arrow-down text-4xl mb-2"></i>
+        <p class="text-xs font-medium text-slate-400">Keranjang kasir masih kosong</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Klik material di sebelah kiri untuk menambahkan</p>
+      </div>
+    </div>
+
+    <!-- Cart Summary & Payment -->
+    <div class="p-4 sm:p-5 bg-slate-50 border-t border-sky-100 space-y-3 flex-shrink-0">
+      
+      <!-- Total Display -->
+      <div>
+        <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
+          <span>Subtotal Tagihan:</span>
+          <span class="font-bold text-slate-700" id="displaySubtotal">Rp 0</span>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-slate-200">
+          <span class="text-sm font-black text-slate-800">TOTAL BELANJA:</span>
+          <span class="text-xl font-black text-sky-600" id="displayTotal">Rp 0</span>
+        </div>
+      </div>
+
+      <!-- Metode Pembayaran -->
+      <div>
+        <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Metode Pembayaran</label>
+        <div class="grid grid-cols-2 gap-1.5" id="paymentMethodGroup">
+          <button type="button" onclick="selectPaymentMethod('Tunai', this)" class="pay-method-btn flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-[11px] font-bold border border-sky-500 bg-sky-600 text-white shadow-xs transition-all">
+            <i class="fa-solid fa-money-bill-wave"></i>
+            <span>Tunai (Cash)</span>
+          </button>
+          <button type="button" onclick="selectPaymentMethod('Midtrans', this)" class="pay-method-btn flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-[11px] font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-sky-50 transition-all">
+            <i class="fa-solid fa-qrcode"></i>
+            <span>Midtrans (QRIS / VA)</span>
+          </button>
+          <button type="button" onclick="selectPaymentMethod('Transfer Bank', this)" class="pay-method-btn flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-[11px] font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-sky-50 transition-all">
+            <i class="fa-solid fa-building-columns"></i>
+            <span>Transfer Manual</span>
+          </button>
+          <button type="button" onclick="selectPaymentMethod('Kartu Debit / EDC', this)" class="pay-method-btn flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-[11px] font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-sky-50 transition-all">
+            <i class="fa-regular fa-credit-card"></i>
+            <span>Debit / EDC</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Info Midtrans Payment Gateway -->
+      <div id="midtransBox" class="hidden p-3 bg-sky-50 border border-sky-200 rounded-xl space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold text-sky-900 flex items-center gap-1.5">
+            <i class="fa-solid fa-shield-halved text-sky-600"></i>
+            <span>Midtrans Snap Payment</span>
+          </span>
+          <% if (typeof midtransEnabled !== 'undefined' && midtransEnabled) { %>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">
+              <%= midtransIsProduction ? 'Production' : 'Sandbox Aktif' %>
+            </span>
+          <% } else { %>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Perlu Key .env</span>
+          <% } %>
+        </div>
+        <p class="text-[10px] text-sky-800 leading-relaxed">
+          Mendukung <strong>QRIS, GoPay, ShopeePay, BCA/BRI/BNI/Mandiri VA,</strong> dan <strong>Kartu Kredit/Debit</strong> via popup Midtrans resmi.
+        </p>
+        <% if (typeof midtransEnabled === 'undefined' || !midtransEnabled) { %>
+          <p class="text-[10px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2">
+            Isi <code>MIDTRANS_SERVER_KEY</code> &amp; <code>MIDTRANS_CLIENT_KEY</code> di file <code>.env</code> lalu restart server.
+          </p>
+        <% } %>
+        <div id="midtransPendingBanner" class="hidden p-2.5 bg-amber-50 border border-amber-200 rounded-lg space-y-2">
+          <p class="text-[10px] font-semibold text-amber-900">
+            Menunggu pembayaran <span id="pendingOrderLabel" class="font-mono"></span> di Midtrans Simulator. Jika sudah dibayar, klik tombol di bawah:
+          </p>
+          <button type="button" onclick="verifyPendingMidtrans()" class="w-full py-1.5 px-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-[11px] font-bold transition-colors">
+            <i class="fa-solid fa-rotate mr-1"></i> Cek Status &amp; Cetak Nota
+          </button>
+        </div>
+      </div>
+
+      <!-- Info / Referensi Non-Tunai Manual -->
+      <div id="nonCashBox" class="hidden p-2.5 bg-sky-50 border border-sky-200 rounded-xl space-y-1.5">
+        <p id="nonCashHint" class="text-[10px] font-semibold text-sky-800"></p>
+        <input type="text" id="inputRefBayar" placeholder="No. Referensi / Bukti Transfer (opsional)"
+               class="w-full px-2.5 py-1.5 bg-white border border-sky-200 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-sky-500">
+      </div>
+
+      <!-- Nominal Bayar & Kembalian -->
+      <div class="space-y-2" id="cashSection">
+        <label class="block text-xs font-bold text-slate-700" id="labelBayar">Uang Diterima (Rp)</label>
+        <input type="number" id="inputBayar" placeholder="0" oninput="calculateChange()"
+               class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-black text-right text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+
+        <!-- Quick Cash Buttons -->
+        <div class="grid grid-cols-4 gap-1.5" id="quickCashRow">
+          <button type="button" onclick="setExactCash()" class="py-1 px-1.5 text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 rounded-lg text-slate-700">Uang Pas</button>
+          <button type="button" onclick="addCash(50000)" class="py-1 px-1.5 text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 rounded-lg text-slate-700">+50rb</button>
+          <button type="button" onclick="addCash(100000)" class="py-1 px-1.5 text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 rounded-lg text-slate-700">+100rb</button>
+          <button type="button" onclick="addCash(500000)" class="py-1 px-1.5 text-[10px] font-bold bg-white hover:bg-slate-200 border border-slate-200 rounded-lg text-slate-700">+500rb</button>
+        </div>
+
+        <div class="p-2.5 bg-white rounded-xl border border-slate-200 flex items-center justify-between text-xs">
+          <span class="font-bold text-slate-500">Kembalian:</span>
+          <span class="font-black text-sm text-emerald-600" id="displayKembalian">Rp 0</span>
+        </div>
+      </div>
+
+      <!-- Checkout Button -->
+      <button onclick="processCheckout()" id="btnCheckout"
+              class="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-emerald-600/30 transition-all flex items-center justify-center gap-2">
+        <i class="fa-solid fa-check"></i>
+        <span id="btnCheckoutText">Bayar &amp; Cetak Nota</span>
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- HIDDEN FORM FOR CHECKOUT POST -->
+<form id="formCheckout" action="/penjualan" method="post" style="display:none;">
+  <input type="hidden" name="no_faktur" id="postFaktur">
+  <input type="hidden" name="nama_pembeli" id="postPembeli">
+  <input type="hidden" name="metode_pembayaran" id="postMetode" value="Tunai">
+  <input type="hidden" name="referensi_pembayaran" id="postRef">
+  <input type="hidden" name="bayar" id="postBayar">
+  <input type="hidden" name="items" id="postItems">
+</form>
+
+<% if (typeof midtransEnabled !== 'undefined' && midtransEnabled) { %>
+  <script src="<%= midtransIsProduction ? 'https://app.midtrans.com/snap/snap.js' : 'https://app.sandbox.midtrans.com/snap/snap.js' %>" data-client-key="<%= midtransClientKey %>"></script>
+<% } %>
+
+<script>
+  let cart = [];
+  let selectedPaymentMethod = 'Tunai';
+
+  function selectPaymentMethod(method, btn) {
+    selectedPaymentMethod = method;
+    document.querySelectorAll('.pay-method-btn').forEach(b => {
+      b.className = 'pay-method-btn flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-[11px] font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-sky-50 transition-all';
+    });
+    btn.className = 'pay-method-btn flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-[11px] font-bold border border-sky-500 bg-sky-600 text-white shadow-xs transition-all';
+
+    const midtransBox = document.getElementById('midtransBox');
+    const nonCashBox = document.getElementById('nonCashBox');
+    const nonCashHint = document.getElementById('nonCashHint');
+    const cashSection = document.getElementById('cashSection');
+    const quickCashRow = document.getElementById('quickCashRow');
+    const labelBayar = document.getElementById('labelBayar');
+    const btnCheckout = document.getElementById('btnCheckout');
+    const btnCheckoutText = document.getElementById('btnCheckoutText');
+
+    if (method === 'Midtrans') {
+      midtransBox.classList.remove('hidden');
+      nonCashBox.classList.add('hidden');
+      cashSection.classList.add('hidden');
+      btnCheckout.className = 'w-full py-3 px-4 bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-sky-600/25 transition-all flex items-center justify-center gap-2';
+      btnCheckoutText.innerText = 'Bayar via Midtrans';
+      return;
+    }
+
+    midtransBox.classList.add('hidden');
+    cashSection.classList.remove('hidden');
+    btnCheckout.className = 'w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-emerald-600/30 transition-all flex items-center justify-center gap-2';
+    btnCheckoutText.innerText = 'Bayar & Cetak Nota';
+
+    if (method === 'Tunai') {
+      nonCashBox.classList.add('hidden');
+      quickCashRow.classList.remove('hidden');
+      labelBayar.innerText = 'Uang Diterima (Rp)';
+    } else {
+      nonCashBox.classList.remove('hidden');
+      quickCashRow.classList.add('hidden');
+      labelBayar.innerText = 'Nominal Dibayar (' + method + ')';
+      if (method === 'Transfer Bank') {
+        nonCashHint.innerText = 'Rekening Toko: BCA 8801-2345-6789 / Mandiri 123-00-9876543-2 a.n. TB Citra Perdana';
+      } else {
+        nonCashHint.innerText = 'Gesek/Tap kartu di mesin EDC kasir dan masukkan kode approval jika ada.';
+      }
+      setExactCash();
+    }
+  }
+
+  function formatRupiah(num) {
+    return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+  }
+
+  function filterMaterials() {
+    const q = document.getElementById('posSearch').value.toLowerCase();
+    const cards = document.querySelectorAll('.material-card');
+    cards.forEach(c => {
+      const name = c.dataset.name.toLowerCase();
+      const code = c.querySelector('span').innerText.toLowerCase();
+      if (name.includes(q) || code.includes(q)) {
+        c.style.display = 'flex';
+      } else {
+        c.style.display = 'none';
+      }
+    });
+  }
+
+  function filterCategory(cat, btn) {
+    document.querySelectorAll('.category-btn').forEach(b => {
+      b.className = 'category-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all whitespace-nowrap';
+    });
+    btn.className = 'category-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-600 text-white shadow-sm transition-all whitespace-nowrap';
+
+    const cards = document.querySelectorAll('.material-card');
+    cards.forEach(c => {
+      if (cat === 'all' || c.dataset.category === cat) {
+        c.style.display = 'flex';
+      } else {
+        c.style.display = 'none';
+      }
+    });
+  }
+
+  function addToCart(el) {
+    const id = parseInt(el.dataset.id);
+    const name = el.dataset.name;
+    const price = Number(el.dataset.price);
+    const maxStock = parseInt(el.dataset.stock);
+    const unit = el.dataset.unit;
+
+    const existing = cart.find(item => item.id === id);
+    if (existing) {
+      if (existing.qty < maxStock) {
+        existing.qty++;
+      } else {
+        alert('Jumlah pesanan sudah mencapai batas stok maksimal (' + maxStock + ' ' + unit + ')!');
+      }
+    } else {
+      cart.push({ id, name, price, maxStock, unit, qty: 1 });
+    }
+
+    renderCart();
+  }
+
+  function updateQty(id, delta) {
+    const item = cart.find(it => it.id === id);
+    if (!item) return;
+
+    item.qty += delta;
+    if (item.qty <= 0) {
+      cart = cart.filter(it => it.id !== id);
+    } else if (item.qty > item.maxStock) {
+      item.qty = item.maxStock;
+      alert('Stok maksimal hanya ' + item.maxStock);
+    }
+
+    renderCart();
+  }
+
+  function removeCartItem(id) {
+    cart = cart.filter(it => it.id !== id);
+    renderCart();
+  }
+
+  function clearCart() {
+    cart = [];
+    renderCart();
+  }
+
+  function renderCart() {
+    const container = document.getElementById('cartList');
+    if (cart.length === 0) {
+      container.innerHTML = `
+        <div class="h-full flex flex-col items-center justify-center text-slate-300 py-12" id="cartEmptyState">
+          <i class="fa-solid fa-cart-arrow-down text-4xl mb-2"></i>
+          <p class="text-xs font-medium text-slate-400">Keranjang kasir masih kosong</p>
+        </div>`;
+      document.getElementById('displaySubtotal').innerText = 'Rp 0';
+      document.getElementById('displayTotal').innerText = 'Rp 0';
+      calculateChange();
+      return;
+    }
+
+    let html = '';
+    let total = 0;
+
+    cart.forEach(it => {
+      const subtotal = it.price * it.qty;
+      total += subtotal;
+
+      html += `
+        <div class="pt-2 first:pt-0">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-slate-800">${it.name}</p>
+              <p class="text-[10px] text-slate-400">${formatRupiah(it.price)} / ${it.unit}</p>
+            </div>
+            <button onclick="removeCartItem(${it.id})" class="text-slate-300 hover:text-rose-500 text-xs">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between mt-2">
+            <div class="flex items-center border border-slate-200 rounded-lg bg-slate-50">
+              <button type="button" onclick="updateQty(${it.id}, -1)" class="w-6 h-6 flex items-center justify-center text-xs text-slate-600 hover:bg-slate-200 rounded-l-lg">-</button>
+              <span class="w-8 text-center text-xs font-bold text-slate-800">${it.qty}</span>
+              <button type="button" onclick="updateQty(${it.id}, 1)" class="w-6 h-6 flex items-center justify-center text-xs text-slate-600 hover:bg-slate-200 rounded-r-lg">+</button>
+            </div>
+            <span class="text-xs font-black text-slate-800">${formatRupiah(subtotal)}</span>
+          </div>
+        </div>`;
+    });
+
+    container.innerHTML = html;
+    document.getElementById('displaySubtotal').innerText = formatRupiah(total);
+    document.getElementById('displayTotal').innerText = formatRupiah(total);
+    if (selectedPaymentMethod !== 'Tunai') {
+      document.getElementById('inputBayar').value = total;
+    }
+    calculateChange();
+  }
+
+  function getTotal() {
+    return cart.reduce((sum, it) => sum + (it.price * it.qty), 0);
+  }
+
+  function calculateChange() {
+    const total = getTotal();
+    const bayar = Number(document.getElementById('inputBayar').value) || 0;
+    const kembalian = bayar - total;
+
+    const display = document.getElementById('displayKembalian');
+    if (kembalian >= 0) {
+      display.className = 'font-black text-sm text-emerald-600';
+      display.innerText = formatRupiah(kembalian);
+    } else {
+      display.className = 'font-black text-sm text-rose-600';
+      display.innerText = 'Kurang ' + formatRupiah(Math.abs(kembalian));
+    }
+  }
+
+  function setExactCash() {
+    document.getElementById('inputBayar').value = getTotal();
+    calculateChange();
+  }
+
+  function addCash(amount) {
+    const current = Number(document.getElementById('inputBayar').value) || 0;
+    document.getElementById('inputBayar').value = current + amount;
+    calculateChange();
+  }
+
+  let lastPendingMidtrans = null;
+
+  async function verifyPendingMidtrans() {
+    if (!lastPendingMidtrans) return;
+    const confirmResp = await fetch('/penjualan/midtrans/confirm', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(lastPendingMidtrans)
+    });
+    const confirmData = await confirmResp.json();
+    if (confirmData.success && confirmData.redirectUrl) {
+      window.location.href = confirmData.redirectUrl;
+    } else {
+      alert(confirmData.message || 'Status pembayaran di Midtrans belum lunas (masih Pending).');
+    }
+  }
+
+  async function processMidtransCheckout() {
+    const btn = document.getElementById('btnCheckout');
+    const btnText = document.getElementById('btnCheckoutText');
+    const payloadItems = cart.map(it => ({ barang_id: it.id, qty: it.qty }));
+    const noFaktur = document.getElementById('posFaktur').value;
+    const namaPembeli = document.getElementById('posPembeli').value || 'Pelanggan Umum';
+
+    if (typeof window.snap === 'undefined') {
+      alert('Midtrans Snap belum aktif. Pastikan MIDTRANS_SERVER_KEY & MIDTRANS_CLIENT_KEY di file .env sudah diisi lalu restart server.');
+      return;
+    }
+
+    btn.disabled = true;
+    btnText.innerText = 'Memproses Midtrans...';
+
+    try {
+      const resp = await fetch('/penjualan/midtrans/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ no_faktur: noFaktur, nama_pembeli: namaPembeli, items: payloadItems })
+      });
+      const data = await resp.json();
+      if (!data.success) {
+        alert(data.message || 'Gagal membuat transaksi Midtrans.');
+        btn.disabled = false;
+        btnText.innerText = 'Bayar via Midtrans';
+        return;
+      }
+
+      window.snap.pay(data.token, {
+        onSuccess: async function() {
+          btnText.innerText = 'Menyimpan Transaksi...';
+          const confirmResp = await fetch('/penjualan/midtrans/confirm', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              order_id: data.orderId,
+              no_faktur: data.noFaktur,
+              nama_pembeli: namaPembeli,
+              items: payloadItems
+            })
+          });
+          const confirmData = await confirmResp.json();
+          if (confirmData.success && confirmData.redirectUrl) {
+            window.location.href = confirmData.redirectUrl;
+          } else {
+            alert(confirmData.message || 'Pembayaran berhasil, namun gagal menyimpan transaksi.');
+            btn.disabled = false;
+            btnText.innerText = 'Bayar via Midtrans';
+          }
+        },
+        onPending: function() {
+          lastPendingMidtrans = {
+            order_id: data.orderId,
+            no_faktur: data.noFaktur,
+            nama_pembeli: namaPembeli,
+            items: payloadItems
+          };
+          document.getElementById('pendingOrderLabel').innerText = data.orderId;
+          document.getElementById('midtransPendingBanner').classList.remove('hidden');
+          alert('Transaksi dibuat (Pending). Silakan bayar via simulator.sandbox.midtrans.com lalu klik "Cek Status & Cetak Nota".');
+          btn.disabled = false;
+          btnText.innerText = 'Bayar via Midtrans';
+        },
+        onError: function() {
+          alert('Terjadi kesalahan saat proses pembayaran Midtrans.');
+          btn.disabled = false;
+          btnText.innerText = 'Bayar via Midtrans';
+        },
+        onClose: function() {
+          btn.disabled = false;
+          btnText.innerText = 'Bayar via Midtrans';
+        }
+      });
+    } catch (err) {
+      alert('Koneksi gagal: ' + err.message);
+      btn.disabled = false;
+      btnText.innerText = 'Bayar via Midtrans';
+    }
+  }
+
+  function processCheckout() {
+    if (cart.length === 0) {
+      alert('Pilih minimal 1 material ke keranjang belanja!');
+      return;
+    }
+
+    if (selectedPaymentMethod === 'Midtrans') {
+      processMidtransCheckout();
+      return;
+    }
+
+    const total = getTotal();
+    const bayar = Number(document.getElementById('inputBayar').value) || 0;
+    if (bayar < total) {
+      alert('Uang pembayaran masih kurang dari total tagihan!');
+      return;
+    }
+
+    const payloadItems = cart.map(it => ({
+      barang_id: it.id,
+      qty: it.qty
+    }));
+
+    document.getElementById('postFaktur').value = document.getElementById('posFaktur').value;
+    document.getElementById('postPembeli').value = document.getElementById('posPembeli').value;
+    document.getElementById('postMetode').value = selectedPaymentMethod;
+    document.getElementById('postRef').value = document.getElementById('inputRefBayar')?.value || '';
+    document.getElementById('postBayar').value = bayar;
+    document.getElementById('postItems').value = JSON.stringify(payloadItems);
+
+    document.getElementById('formCheckout').submit();
+  }
+</script>
+
+<%- include('../layouts/footer') %>

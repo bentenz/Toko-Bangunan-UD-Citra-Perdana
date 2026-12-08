@@ -1,0 +1,19 @@
+{
+  "name": "uas-toko-bangunan-node",
+  "version": "1.0.0",
+  "description": "Sistem Informasi Toko Bahan Bangunan Citra Perdana - UAS Pemrograman Web",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.21.1",
+    "express-session": "^1.18.1",
+    "midtrans-client": "^1.4.3",
+    "mysql2": "^3.11.4"
+  }
+}

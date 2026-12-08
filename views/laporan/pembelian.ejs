@@ -1,0 +1,99 @@
+<%- include('../layouts/header') %>
+
+<div class="space-y-6">
+
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h3 class="text-xl font-bold text-slate-800">Laporan Rekapitulasi Pembelian (Restock)</h3>
+      <p class="text-xs text-slate-500">Pengeluaran pengadaan stok material periode <%= formatTanggal(dateFrom) %> s/d <%= formatTanggal(dateTo) %></p>
+    </div>
+    
+    <div class="flex items-center gap-2">
+      <a href="/laporan/pembelian?date_from=<%= dateFrom %>&date_to=<%= dateTo %>&export=csv" class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-emerald-600/20">
+        <i class="fa-solid fa-file-excel"></i>
+        <span>Ekspor ke CSV / Excel</span>
+      </a>
+      <button onclick="window.print()" class="no-print inline-flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold transition-all">
+        <i class="fa-solid fa-print"></i>
+        <span>Cetak</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="no-print bg-white rounded-2xl p-4 border border-sky-100 shadow-sm">
+    <form action="/laporan/pembelian" method="get" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+      <div class="sm:col-span-4">
+        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Dari Tanggal</label>
+        <input type="date" name="date_from" value="<%= dateFrom %>"
+               class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+      </div>
+      <div class="sm:col-span-4">
+        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Sampai Tanggal</label>
+        <input type="date" name="date_to" value="<%= dateTo %>"
+               class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+      </div>
+      <div class="sm:col-span-4 flex items-end gap-2">
+        <button type="submit" class="w-full py-2.5 px-3 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold transition-all">
+          Tampilkan Data
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div class="bg-white rounded-2xl p-5 border border-sky-100 shadow-sm text-center">
+      <p class="text-[10px] font-bold text-slate-400 uppercase">Jumlah Pembelian Restock</p>
+      <h3 class="text-2xl font-black text-slate-800 mt-1"><%= laporan.length %> Transaksi</h3>
+    </div>
+    <div class="bg-white rounded-2xl p-5 border border-sky-100 shadow-sm text-center">
+      <p class="text-[10px] font-bold text-slate-400 uppercase">Total Pengeluaran Stok</p>
+      <h3 class="text-2xl font-black text-rose-600 mt-1"><%= formatRupiah(totalPembelian) %></h3>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-sky-100 shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs text-slate-600">
+        <thead class="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
+          <tr>
+            <th class="px-5 py-3.5 w-12 text-center">No</th>
+            <th class="px-5 py-3.5">No. Faktur</th>
+            <th class="px-5 py-3.5">Tanggal</th>
+            <th class="px-5 py-3.5">Supplier</th>
+            <th class="px-5 py-3.5">Petugas Gudang</th>
+            <th class="px-5 py-3.5 text-center">Total Item</th>
+            <th class="px-5 py-3.5 text-right">Total Pembelian</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <% if (laporan.length === 0) { %>
+            <tr>
+              <td colspan="7" class="px-6 py-10 text-center text-slate-400">Tidak ada transaksi pembelian pada rentang periode ini.</td>
+            </tr>
+          <% } else { %>
+            <% laporan.forEach((r, idx) => { %>
+              <tr class="hover:bg-slate-50/70 transition-colors">
+                <td class="px-5 py-4 text-center font-medium text-slate-400"><%= idx + 1 %></td>
+                <td class="px-5 py-4 font-mono font-bold text-sky-600"><%= r.no_faktur %></td>
+                <td class="px-5 py-4 text-slate-500"><%= formatTanggal(r.tanggal) %></td>
+                <td class="px-5 py-4 font-semibold text-slate-800"><%= r.nama_supplier || '-' %></td>
+                <td class="px-5 py-4"><%= r.nama_petugas || '-' %></td>
+                <td class="px-5 py-4 text-center font-bold text-slate-700"><%= r.total_item %> Item</td>
+                <td class="px-5 py-4 text-right font-black text-rose-600"><%= formatRupiah(r.total) %></td>
+              </tr>
+            <% }); %>
+          <% } %>
+        </tbody>
+        <tfoot class="bg-slate-50/90 font-bold border-t border-slate-200">
+          <tr>
+            <td colspan="6" class="px-6 py-3.5 text-right text-slate-700">TOTAL BELANJA STOK:</td>
+            <td class="px-6 py-3.5 text-right text-rose-600 font-black text-sm"><%= formatRupiah(totalPembelian) %></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<%- include('../layouts/footer') %>

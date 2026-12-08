@@ -1,0 +1,109 @@
+<%- include('../layouts/header') %>
+
+<div class="space-y-6">
+
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h3 class="text-xl font-bold text-slate-800">Laporan Audit & Status Stok Material</h3>
+      <p class="text-xs text-slate-500">Monitoring sisa stok fisik, stok menipis, dan material habis</p>
+    </div>
+    
+    <div class="flex items-center gap-2">
+      <a href="/laporan/stok?filter=<%= filter %>&export=csv" class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-emerald-600/20">
+        <i class="fa-solid fa-file-excel"></i>
+        <span>Ekspor ke CSV / Excel</span>
+      </a>
+      <button onclick="window.print()" class="no-print inline-flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold transition-all">
+        <i class="fa-solid fa-print"></i>
+        <span>Cetak</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- STATUS FILTER BUTTONS -->
+  <div class="no-print grid grid-cols-3 gap-3">
+    <a href="/laporan/stok?filter=all"
+       class="p-4 rounded-2xl border text-center transition-all <%= filter === 'all' ? 'bg-sky-600 border-sky-600 text-white shadow-md' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50' %>">
+      <span class="block text-[10px] uppercase font-bold tracking-wider">Semua Material</span>
+      <span class="text-xl font-black mt-1 block"><%= stats.totalAman + stats.totalMenipis + stats.totalHabis %></span>
+    </a>
+
+    <a href="/laporan/stok?filter=menipis"
+       class="p-4 rounded-2xl border text-center transition-all <%= filter === 'menipis' ? 'bg-amber-500 border-amber-500 text-white shadow-md' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50' %>">
+      <span class="block text-[10px] uppercase font-bold tracking-wider"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Stok Menipis</span>
+      <span class="text-xl font-black mt-1 block"><%= stats.totalMenipis %></span>
+    </a>
+
+    <a href="/laporan/stok?filter=habis"
+       class="p-4 rounded-2xl border text-center transition-all <%= filter === 'habis' ? 'bg-rose-500 border-rose-500 text-white shadow-md' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50' %>">
+      <span class="block text-[10px] uppercase font-bold tracking-wider"><i class="fa-solid fa-circle-xmark mr-1"></i> Stok Habis (0)</span>
+      <span class="text-xl font-black mt-1 block"><%= stats.totalHabis %></span>
+    </a>
+  </div>
+
+  <!-- TABLE -->
+  <div class="bg-white rounded-2xl border border-sky-100 shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs text-slate-600">
+        <thead class="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
+          <tr>
+            <th class="px-5 py-3.5 w-12 text-center">No</th>
+            <th class="px-5 py-3.5">Kode</th>
+            <th class="px-5 py-3.5">Nama Material</th>
+            <th class="px-5 py-3.5">Kategori</th>
+            <th class="px-5 py-3.5">Satuan</th>
+            <th class="px-5 py-3.5 text-right">Harga Modal</th>
+            <th class="px-5 py-3.5 text-right">Harga Jual</th>
+            <th class="px-5 py-3.5 text-center">Stok Fisik</th>
+            <th class="px-5 py-3.5 text-center">Batas Min</th>
+            <th class="px-5 py-3.5 text-center">Status</th>
+            <% if (hasPermission('pembelian.create')) { %>
+              <th class="no-print px-5 py-3.5 text-center">Aksi</th>
+            <% } %>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <% barangList.forEach((b, idx) => { %>
+            <tr class="hover:bg-slate-50/70 transition-colors">
+              <td class="px-5 py-4 text-center font-medium text-slate-400"><%= idx + 1 %></td>
+              <td class="px-5 py-4 font-mono font-semibold text-slate-700"><%= b.kode_barang %></td>
+              <td class="px-5 py-4 font-bold text-slate-800"><%= b.nama_barang %></td>
+              <td class="px-5 py-4"><%= b.nama_kategori || '-' %></td>
+              <td class="px-5 py-4"><%= b.singkatan || '-' %></td>
+              <td class="px-5 py-4 text-right text-slate-500"><%= formatRupiah(b.harga_beli) %></td>
+              <td class="px-5 py-4 text-right font-bold text-slate-800"><%= formatRupiah(b.harga_jual) %></td>
+              <td class="px-5 py-4 text-center font-black <%= b.stok <= 0 ? 'text-rose-600' : (b.stok <= b.stok_minimum ? 'text-amber-600' : 'text-slate-800') %>">
+                <%= b.stok %>
+              </td>
+              <td class="px-5 py-4 text-center text-slate-400"><%= b.stok_minimum %></td>
+              <td class="px-5 py-4 text-center">
+                <% if (b.stok <= 0) { %>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">Habis</span>
+                <% } else if (b.stok <= b.stok_minimum) { %>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700">Menipis</span>
+                <% } else { %>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">Aman</span>
+                <% } %>
+              </td>
+              <% if (hasPermission('pembelian.create')) { %>
+                <td class="no-print px-5 py-4 text-center">
+                  <% if (b.stok <= b.stok_minimum) { %>
+                    <a href="/pembelian/create?barang_id=<%= b.id %>" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-sky-600 hover:bg-sky-700 text-white transition-colors">
+                      <i class="fa-solid fa-dolly text-[9px]"></i>
+                      <span>Restock</span>
+                    </a>
+                  <% } else { %>
+                    <span class="text-slate-300">-</span>
+                  <% } %>
+                </td>
+              <% } %>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<%- include('../layouts/footer') %>

@@ -1,0 +1,95 @@
+<%- include('../layouts/header') %>
+
+<div class="space-y-6">
+
+  <div class="flex items-center justify-between">
+    <div>
+      <h3 class="text-xl font-bold text-slate-800">Satuan Ukuran Material</h3>
+      <p class="text-xs text-slate-500">Unit hitung fisik barang (Sak, Batang, Kaleng, Lembar, Kubik, dll.)</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    
+    <!-- FORM TAMBAH SATUAN -->
+    <% if (hasPermission('barang.create')) { %>
+      <div class="bg-white rounded-2xl border border-sky-100 shadow-sm p-6 h-fit">
+        <h4 class="text-sm font-bold text-slate-800 mb-1 flex items-center gap-2">
+          <i class="fa-solid fa-plus text-sky-600"></i>
+          <span>Tambah Satuan Baru</span>
+        </h4>
+        <p class="text-[11px] text-slate-500 mb-4">Input unit ukuran fisik material</p>
+
+        <form action="/satuan" method="post" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Satuan <span class="text-rose-500">*</span></label>
+            <input type="text" name="nama_satuan" placeholder="Contoh: Kilogram / Sak" required
+                   class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Singkatan <span class="text-rose-500">*</span></label>
+            <input type="text" name="singkatan" placeholder="Contoh: kg / sak / btg" required
+                   class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+          </div>
+
+          <button type="submit" class="w-full py-2.5 px-4 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold shadow-md shadow-sky-600/20 transition-all">
+            Simpan Satuan
+          </button>
+        </form>
+      </div>
+    <% } %>
+
+    <!-- DAFTAR SATUAN -->
+    <div class="<%= hasPermission('barang.create') ? 'lg:col-span-2' : 'lg:col-span-3' %> bg-white rounded-2xl border border-sky-100 shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs text-slate-600">
+          <thead class="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
+            <tr>
+              <th class="px-5 py-3.5 w-12 text-center">No</th>
+              <th class="px-5 py-3.5">Nama Satuan</th>
+              <th class="px-5 py-3.5">Singkatan</th>
+              <th class="px-5 py-3.5 text-center">Jumlah Barang Terdaftar</th>
+              <th class="px-5 py-3.5 text-center w-24">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <% if (satuanList.length === 0) { %>
+              <tr>
+                <td colspan="5" class="px-6 py-8 text-center text-slate-400">Belum ada satuan material.</td>
+              </tr>
+            <% } else { %>
+              <% satuanList.forEach((s, idx) => { %>
+                <tr class="hover:bg-slate-50/70 transition-colors">
+                  <td class="px-5 py-4 text-center font-medium text-slate-400"><%= idx + 1 %></td>
+                  <td class="px-5 py-4 font-bold text-slate-800"><%= s.nama_satuan %></td>
+                  <td class="px-5 py-4">
+                    <span class="px-2 py-0.5 rounded bg-slate-100 font-mono text-xs text-slate-700 font-semibold"><%= s.singkatan %></span>
+                  </td>
+                  <td class="px-5 py-4 text-center">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">
+                      <%= s.total_barang %> Barang
+                    </span>
+                  </td>
+                  <td class="px-5 py-4 text-center">
+                    <% if (hasPermission('barang.delete')) { %>
+                      <form action="/satuan/<%= s.id %>/delete" method="post" onsubmit="return confirm('Hapus satuan ini?');" class="inline">
+                        <button type="submit" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Hapus">
+                          <i class="fa-solid fa-trash"></i>
+                        </button>
+                      </form>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }); %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<%- include('../layouts/footer') %>

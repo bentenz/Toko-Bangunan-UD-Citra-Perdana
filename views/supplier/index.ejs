@@ -1,0 +1,122 @@
+<%- include('../layouts/header') %>
+
+<div class="space-y-6">
+
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h3 class="text-xl font-bold text-slate-800">Mitra Distributor & Supplier</h3>
+      <p class="text-xs text-slate-500">Kelola informasi vendor distributor semen, besi, cat, dan material lainnya</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    
+    <!-- FORM TAMBAH SUPPLIER -->
+    <% if (hasPermission('supplier.create')) { %>
+      <div class="bg-white rounded-2xl border border-sky-100 shadow-sm p-6 h-fit">
+        <h4 class="text-sm font-bold text-slate-800 mb-1 flex items-center gap-2">
+          <i class="fa-solid fa-truck text-sky-600"></i>
+          <span>Tambah Supplier Baru</span>
+        </h4>
+        <p class="text-[11px] text-slate-500 mb-4">Daftarkan vendor distributor baru</p>
+
+        <form action="/supplier" method="post" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kode Supplier</label>
+            <input type="text" name="kode_supplier" value="<%= autoKode %>" required
+                   class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Perusahaan / Supplier <span class="text-rose-500">*</span></label>
+            <input type="text" name="nama_supplier" placeholder="Contoh: PT Semen Indonesia Distributor" required
+                   class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">No. Telepon / WA</label>
+              <input type="text" name="telepon" placeholder="021-xxxx / 0812xxxx"
+                     class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Email</label>
+              <input type="email" name="email" placeholder="sales@pt.com"
+                     class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Kantor / Pabrik</label>
+            <textarea name="alamat" rows="2" placeholder="Alamat gudang..."
+                      class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+          </div>
+
+          <button type="submit" class="w-full py-2.5 px-4 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold shadow-md shadow-sky-600/20 transition-all">
+            Simpan Supplier
+          </button>
+        </form>
+      </div>
+    <% } %>
+
+    <!-- DAFTAR SUPPLIER -->
+    <div class="<%= hasPermission('supplier.create') ? 'lg:col-span-2' : 'lg:col-span-3' %> bg-white rounded-2xl border border-sky-100 shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs text-slate-600">
+          <thead class="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
+            <tr>
+              <th class="px-5 py-3.5 w-12 text-center">No</th>
+              <th class="px-5 py-3.5">Kode</th>
+              <th class="px-5 py-3.5">Nama Supplier</th>
+              <th class="px-5 py-3.5">Kontak</th>
+              <th class="px-5 py-3.5 text-center">Riwayat Beli</th>
+              <th class="px-5 py-3.5 text-center w-24">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <% if (suppliers.length === 0) { %>
+              <tr>
+                <td colspan="6" class="px-6 py-8 text-center text-slate-400">Belum ada mitra supplier terdaftar.</td>
+              </tr>
+            <% } else { %>
+              <% suppliers.forEach((s, idx) => { %>
+                <tr class="hover:bg-slate-50/70 transition-colors">
+                  <td class="px-5 py-4 text-center font-medium text-slate-400"><%= idx + 1 %></td>
+                  <td class="px-5 py-4 font-mono font-semibold text-slate-700">
+                    <span class="px-2 py-0.5 rounded bg-slate-100 border text-[11px]"><%= s.kode_supplier %></span>
+                  </td>
+                  <td class="px-5 py-4">
+                    <p class="font-bold text-slate-800"><%= s.nama_supplier %></p>
+                    <p class="text-[10px] text-slate-400 truncate max-w-xs"><%= s.alamat || '-' %></p>
+                  </td>
+                  <td class="px-5 py-4">
+                    <p class="text-slate-700 font-medium"><i class="fa-solid fa-phone text-[10px] mr-1 text-slate-400"></i> <%= s.telepon || '-' %></p>
+                    <p class="text-[10px] text-slate-400"><%= s.email || '-' %></p>
+                  </td>
+                  <td class="px-5 py-4 text-center">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-100">
+                      <%= s.total_transaksi %> Restock
+                    </span>
+                  </td>
+                  <td class="px-5 py-4 text-center">
+                    <% if (hasPermission('supplier.delete')) { %>
+                      <form action="/supplier/<%= s.id %>/delete" method="post" onsubmit="return confirm('Hapus supplier ini?');" class="inline">
+                        <button type="submit" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Hapus">
+                          <i class="fa-solid fa-trash"></i>
+                        </button>
+                      </form>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }); %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<%- include('../layouts/footer') %>

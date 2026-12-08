@@ -1,0 +1,117 @@
+<%- include('../layouts/header') %>
+
+<div class="space-y-6">
+
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h3 class="text-xl font-bold text-slate-800">Riwayat Transaksi Penjualan</h3>
+      <p class="text-xs text-slate-500">Daftar rekaman nota belanja pelanggan dan omset harian</p>
+    </div>
+    
+    <% if (hasPermission('penjualan.create')) { %>
+      <a href="/penjualan/pos" class="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-md shadow-emerald-600/20 transition-all">
+        <i class="fa-solid fa-cash-register"></i>
+        <span>Buka Kasir POS Baru</span>
+      </a>
+    <% } %>
+  </div>
+
+  <!-- FILTER FORM -->
+  <div class="bg-white rounded-2xl p-4 border border-sky-100 shadow-sm">
+    <form action="/penjualan" method="get" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+      <div class="sm:col-span-4 relative">
+        <input type="text" name="search" value="<%= filter.search %>" placeholder="Cari nomor faktur / nama pembeli..."
+               class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+      </div>
+      <div class="sm:col-span-3">
+        <input type="date" name="date_from" value="<%= filter.dateFrom %>"
+               class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+      </div>
+      <div class="sm:col-span-3">
+        <input type="date" name="date_to" value="<%= filter.dateTo %>"
+               class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+      </div>
+      <div class="sm:col-span-2 flex items-center gap-2">
+        <button type="submit" class="w-full py-2 px-3 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold transition-all">
+          Filter
+        </button>
+        <a href="/penjualan" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100" title="Reset">
+          <i class="fa-solid fa-arrow-rotate-left text-xs"></i>
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <!-- TABLE -->
+  <div class="bg-white rounded-2xl border border-sky-100 shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs text-slate-600">
+        <thead class="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
+          <tr>
+            <th class="px-5 py-3.5 w-12 text-center">No</th>
+            <th class="px-5 py-3.5">No. Faktur</th>
+            <th class="px-5 py-3.5">Tanggal</th>
+            <th class="px-5 py-3.5">Nama Pelanggan</th>
+            <th class="px-5 py-3.5">Kasir</th>
+            <th class="px-5 py-3.5 text-center">Total Item</th>
+            <th class="px-5 py-3.5 text-right">Total Belanja</th>
+            <th class="px-5 py-3.5 text-center w-28">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <% if (transaksiList.length === 0) { %>
+            <tr>
+              <td colspan="8" class="px-6 py-10 text-center text-slate-400">Belum ada riwayat transaksi penjualan.</td>
+            </tr>
+          <% } else { %>
+            <% transaksiList.forEach((t, idx) => { %>
+              <tr class="hover:bg-slate-50/70 transition-colors">
+                <td class="px-5 py-4 text-center font-medium text-slate-400"><%= idx + 1 %></td>
+                <td class="px-5 py-4 font-mono font-bold text-sky-600">
+                  <a href="/penjualan/<%= t.id %>/receipt"><%= t.no_faktur %></a>
+                </td>
+                <td class="px-5 py-4 text-slate-500"><%= formatTanggal(t.tanggal) %></td>
+                <td class="px-5 py-4 font-semibold text-slate-800"><%= t.nama_pembeli %></td>
+                <td class="px-5 py-4">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700">
+                    <%= t.nama_kasir || '-' %>
+                  </span>
+                </td>
+                <td class="px-5 py-4 text-center">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700">
+                    <%= t.total_item %> Macam
+                  </span>
+                </td>
+                <td class="px-5 py-4 text-right font-black text-emerald-600"><%= formatRupiah(t.total) %></td>
+                <td class="px-5 py-4 text-center">
+                  <div class="flex items-center justify-center gap-1.5">
+                    <a href="/penjualan/<%= t.id %>/receipt" class="p-1.5 rounded-lg text-slate-400 hover:text-sky-600 hover:bg-sky-50 transition-colors" title="Lihat Nota">
+                      <i class="fa-solid fa-receipt"></i>
+                    </a>
+                    <% if (hasPermission('penjualan.delete')) { %>
+                      <form action="/penjualan/<%= t.id %>/delete" method="post" onsubmit="return confirm('Batalkan transaksi ini? Stok barang akan dikembalikan ke kondisi semula.');" class="inline">
+                        <button type="submit" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Batalkan">
+                          <i class="fa-solid fa-arrow-rotate-left"></i>
+                        </button>
+                      </form>
+                    <% } %>
+                  </div>
+                </td>
+              </tr>
+            <% }); %>
+          <% } %>
+        </tbody>
+        <tfoot class="bg-slate-50/90 font-bold border-t border-slate-200">
+          <tr>
+            <td colspan="6" class="px-6 py-3.5 text-right text-slate-700">TOTAL OMSET RIWAYAT INI:</td>
+            <td class="px-6 py-3.5 text-right text-emerald-600 font-black text-sm"><%= formatRupiah(totalOmset) %></td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<%- include('../layouts/footer') %>

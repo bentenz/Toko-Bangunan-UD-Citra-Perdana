@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-[#f4f8fb]">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= typeof title !== 'undefined' ? title : appName %> | Toko Bangunan Citra Perdana</title>
+  <link rel="icon" type="image/png" href="/images/logo.png">
+
+  <!-- Google Font: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              900: '#0c4a6e',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; }
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f0f9ff; }
+    ::-webkit-scrollbar-thumb { background: #bae6fd; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #7dd3fc; }
+  </style>
+</head>
+<body class="h-full flex overflow-hidden bg-[#f4f8fb] text-slate-800 antialiased">
+
+  <!-- MOBILE SIDEBAR BACKDROP -->
+  <div id="sidebarBackdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/30 backdrop-blur-xs z-20 hidden lg:hidden"></div>
+
+  <!-- SIDEBAR -->
+  <aside id="appSidebar" class="no-print fixed lg:static inset-y-0 left-0 transform -translate-x-full lg:translate-x-0 w-64 bg-white border-r border-slate-200/80 flex flex-col flex-shrink-0 z-30 transition-transform duration-200">
+    
+    <!-- Logo Brand -->
+    <div class="h-16 flex items-center px-5 border-b border-slate-100 gap-3 bg-white">
+      <div class="w-10 h-10 rounded-xl overflow-hidden bg-white border border-sky-100 p-0.5 shadow-xs flex-shrink-0 flex items-center justify-center">
+        <img src="/images/logo.png" alt="Logo TB Citra Perdana" class="w-full h-full object-contain">
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-[#0c4a6e] font-extrabold text-sm leading-tight tracking-tight truncate">TB Citra Perdana</h1>
+        <p class="text-[11px] text-sky-600 font-semibold truncate">Toko Bahan Bangunan</p>
+      </div>
+    </div>
+
+    <!-- User Profile Badge -->
+    <div class="px-3.5 py-2.5 mx-3 my-3 bg-sky-50/60 rounded-xl border border-sky-100/80 flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg <%= currentUser?.role_slug === 'admin' ? 'bg-rose-100 text-rose-700' : (currentUser?.role_slug === 'kasir' ? 'bg-emerald-100 text-emerald-700' : 'bg-sky-100 text-sky-700') %> flex items-center justify-center font-bold text-sm flex-shrink-0">
+        <%= currentUser?.nama ? currentUser.nama.charAt(0).toUpperCase() : 'U' %>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-xs font-bold text-slate-800 truncate"><%= currentUser?.nama || 'Pengguna' %></p>
+        <span class="inline-flex items-center text-[10px] font-semibold tracking-wide uppercase px-2 py-0.5 rounded-full mt-0.5 <%= currentUser?.role_slug === 'admin' ? 'bg-rose-100 text-rose-700' : (currentUser?.role_slug === 'kasir' ? 'bg-emerald-100 text-emerald-700' : 'bg-sky-100 text-sky-700') %>">
+          <%= currentUser?.role_name || 'Guest' %>
+        </span>
+      </div>
+    </div>
+
+    <!-- Navigation Menu -->
+    <nav class="flex-1 px-3 space-y-1 overflow-y-auto py-1 text-xs font-medium">
+      
+      <a href="/dashboard" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors <%= activeMenu === 'dashboard' ? 'bg-sky-600 text-white shadow-sm font-semibold' : 'text-slate-600 hover:text-sky-700 hover:bg-sky-50/80' %>">
+        <i class="fa-solid fa-gauge-high text-sm w-4"></i>
+        <span>Dashboard</span>
+      </a>
+
+      <% if (hasPermission('penjualan.create')) { %>
+        <a href="/penjualan/pos" class="flex items-center justify-between px-3 py-2.5 rounded-xl transition-colors <%= activeMenu === 'pos' ? 'bg-sky-600 text-white shadow-sm font-bold' : 'bg-sky-50 text-sky-700 border border-sky-200/70 hover:bg-sky-100 font-semibold' %>">
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-cash-register text-sm w-4"></i>
+            <span>Kasir POS (Jual)</span>
+          </div>
+          <span class="<%= activeMenu === 'pos' ? 'bg-white/20 text-white' : 'bg-sky-600 text-white' %> text-[10px] font-bold px-1.5 py-0.5 rounded uppercase">POS</span>
+        </a>
+      <% } %>
+
+      <div class="pt-3 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Master Data</div>
+
+      <% if (hasPermission('barang.view')) { %>
+        <a href="/barang" class="flex items-center gap-3 px-3 py-2 rounded-xl transition-colors <%= activeMenu === 'barang' ? 'bg-sky-600 text-white shadow-sm font-semibold' : 'text-slate-600 hover:text-sky-700 hover:bg-sky-50/80' %>">
+          <i class="fa-solid fa-boxes-stacked text-sm w-4"></i>
+          <span>Data Material Barang</span>
+        </a>
+      <% } %>
+
+      <% if (hasPermission('kategori.view')) { %>
+        <a href="/kategori" class="flex items-center gap-3 px-3 py-2 rounded-xl transition-colors <%= activeMenu === 'kategori' ? 'bg-sky-600 text-white shadow-sm font-semibold' : 'text-slate-600 hover:text-sky-700 hover:bg-sky-50/80' %>">
+          <i class="fa-solid fa-tags text-sm w-4"></i>
+          <span>Kategori Material</span>
+        </a>
+      <% } %>
+
+      <% if (hasPermission('barang.view')) { %>
+        <a href="/satuan" class="flex items-center gap-3 px-3 py-2 rounded-xl transition-colors <%= activeMenu === 'satuan' ? 'bg-sky-600 text-white shadow-sm font-semibold' : 'text-slate-600 hover:text-sky-700 hover:bg-sky-50/80' %>">
+          <i class="fa-solid fa-ruler-combined text-sm w-4"></i>
+          <span>Satuan Ukuran</span>
+        </a>
+      <% } %>
+
+      <% if (hasPermission('supplier.view')) { %>
+        <a href="/supplier" class="flex items-center gap-3 px-3 py-2 rounded-xl transition-colors <%= activeMenu === 'supplier' ? 'bg-sky-600 text-white shadow-sm font-semibold' : 'text-slate-600 hover:text-sky-700 hover:bg-sky-50/80' %>">
+          <i class="fa-solid fa-truck text-sm w-4"></i>
+          <span>Mitra Supplier</span>
+        </a>
+      <% } %>
+
+      <div class="pt-3 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Transaksi</div>
+
+      <% if (hasPermission('penjualan.view')) { %>
+        <a href="/penjualan" class="flex items-center gap-3 px-3 py-2 rounded-xl transition-colors <%= activeMenu === 'penjualan' ? 'bg-sky-600 text-white shadow-sm font-semibold' : 'text-slate-600 hover:text-sky-700 hover:bg-sky-50/80' %>">
+          <i class="fa-solid fa-receipt text-sm w-4"></i>
+          <span>Riwayat Penjualan</span>
+        </a>
+      <% } %>
+
+      <% if (hasPermission('pembelian.view')) { %>
+        <a href="/pembelian" class="flex items-center gap-3 px-3 py-2 rounded-xl transition-colors <%= activeMenu === 'pembelian' ? 'bg-sky-600 text-white shadow-sm font-semibold' : 'text-slate-600 hover:text-sky-700 hover:bg-sky-50/80' %>">
+          <i class="fa-solid fa-dolly text-sm w-4"></i>
+          <span>Restock Pembelian</span>
+        </a>
+      <% } %>
+
+      <div class="pt-3 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Laporan &amp; Audit</div>
+
+      <% if (hasPermission('laporan.view')) { %>
+        <a href="/laporan/penjualan" class="flex items-center gap-3 px-3 py-2 rounded-xl transition-colors <%= activeMenu === 'laporan_penjualan' ? 'bg-sky-600 text-white shadow-sm font-semibold' : 'text-slate-600 hover:text-sky-700 hover:bg-sky-50/80' %>">
+          <i class="fa-solid fa-chart-line text-sm w-4"></i>
+          <span>Laporan Penjualan</span>
+        </a>
+
+        <% if (currentUser?.role_slug === 'admin') { %>
+          <a href="/laporan/pembelian" class="flex items-center gap-3 px-3 py-2 rounded-xl transition-colors <%= activeMenu === 'laporan_pembelian' ? 'bg-sky-600 text-white shadow-sm font-semibold' : 'text-slate-600 hover:text-sky-700 hover:bg-sky-50/80' %>">
+            <i class="fa-solid fa-chart-pie text-sm w-4"></i>
+            <span>Laporan Pembelian</span>
+          </a>
+        <% } %>
+
+        <a href="/laporan/stok" class="flex items-center gap-3 px-3 py-2 rounded-xl transition-colors <%= activeMenu === 'laporan_stok' ? 'bg-sky-600 text-white shadow-sm font-semibold' : 'text-slate-600 hover:text-sky-700 hover:bg-sky-50/80' %>">
+          <i class="fa-solid fa-box-open text-sm w-4"></i>
+          <span>Laporan Status Stok</span>
+        </a>
+      <% } %>
+
+      <% if (hasPermission('user.view')) { %>
+        <div class="pt-3 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Sistem &amp; RBAC</div>
+        <a href="/user" class="flex items-center gap-3 px-3 py-2 rounded-xl transition-colors <%= activeMenu === 'user' ? 'bg-sky-600 text-white shadow-sm font-semibold' : 'text-slate-600 hover:text-sky-700 hover:bg-sky-50/80' %>">
+          <i class="fa-solid fa-shield-halved text-sm w-4"></i>
+          <span>Kelola User &amp; RBAC</span>
+        </a>
+      <% } %>
+
+    </nav>
+
+    <!-- Logout Button -->
+    <div class="p-3 border-t border-slate-100">
+      <a href="/logout" class="w-full flex items-center gap-3 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl transition-colors">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+        <span>Keluar / Logout</span>
+      </a>
+    </div>
+
+  </aside>
+
+  <!-- MAIN WRAPPER -->
+  <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+    
+    <!-- TOP HEADER NAVBAR -->
+    <header class="no-print h-16 bg-white border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 flex items-center justify-between z-10 flex-shrink-0">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-sky-50 hover:text-sky-700">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 leading-snug"><%= typeof title !== 'undefined' ? title : 'Sistem Informasi' %></h2>
+          <p class="text-[11px] text-slate-500 hidden sm:block">Toko Bangunan Citra Perdana &bull; Sistem Informasi Manajemen &amp; POS</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-sky-50 border border-sky-100 rounded-lg text-xs font-medium text-sky-800">
+          <i class="fa-regular fa-calendar-check text-sky-600"></i>
+          <span><%= formatTanggal(new Date()) %></span>
+        </div>
+
+        <% if (hasPermission('penjualan.create')) { %>
+          <a href="/penjualan/pos" class="inline-flex items-center gap-2 px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-semibold shadow-sm transition-colors">
+            <i class="fa-solid fa-plus text-xs"></i>
+            <span class="hidden md:inline">Transaksi POS</span>
+          </a>
+        <% } %>
+      </div>
+    </header>
+
+    <!-- MAIN SCROLLABLE CONTENT -->
+    <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+      
+      <!-- FLASH NOTIFICATION -->
+      <% if (flash) { %>
+        <div class="mb-6 p-4 rounded-xl flex items-center justify-between border shadow-xs transition-all <%= flash.type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : (flash.type === 'error' ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-amber-50 border-amber-200 text-amber-800') %>">
+          <div class="flex items-center gap-3">
+            <i class="text-lg fa-solid <%= flash.type === 'success' ? 'fa-circle-check text-emerald-500' : (flash.type === 'error' ? 'fa-circle-xmark text-rose-500' : 'fa-circle-exclamation text-amber-500') %>"></i>
+            <span class="text-sm font-semibold"><%= flash.message %></span>
+          </div>
+          <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-600">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      <% } %>
+      <script>
+        function toggleSidebar() {
+          const sb = document.getElementById('appSidebar');
+          const bd = document.getElementById('sidebarBackdrop');
+          sb.classList.toggle('-translate-x-full');
+          bd.classList.toggle('hidden');
+        }
+      </script>

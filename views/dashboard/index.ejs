@@ -1,0 +1,242 @@
+<%- include('../layouts/header') %>
+
+<!-- 4 MODERN KPI STAT CARDS -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
+  
+  <!-- Total Jenis Material -->
+  <div class="bg-white rounded-2xl p-5 border border-sky-100 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+    <div class="flex items-center justify-between gap-2">
+      <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Jenis Material</p>
+      <div class="w-10 h-10 rounded-xl bg-sky-50 border border-sky-100 flex items-center justify-center text-sky-600 text-base flex-shrink-0">
+        <i class="fa-solid fa-cubes"></i>
+      </div>
+    </div>
+    <h3 class="text-2xl font-black text-slate-800 mt-2 tabular-nums whitespace-nowrap"><%= Number(stats.totalBarang).toLocaleString('id-ID') %></h3>
+    <p class="text-xs text-sky-600 font-medium mt-1.5"><i class="fa-solid fa-boxes-stacked mr-1"></i> Terdaftar aktif</p>
+  </div>
+
+  <!-- Total Stok Fisik -->
+  <div class="bg-white rounded-2xl p-5 border border-sky-100 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+    <div class="flex items-center justify-between gap-2">
+      <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Fisik Stok</p>
+      <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 text-base flex-shrink-0">
+        <i class="fa-solid fa-boxes-packing"></i>
+      </div>
+    </div>
+    <h3 class="text-2xl font-black text-slate-800 mt-2 tabular-nums whitespace-nowrap"><%= Number(stats.totalStok).toLocaleString('id-ID') %></h3>
+    <p class="text-xs text-emerald-600 font-medium mt-1.5"><i class="fa-solid fa-warehouse mr-1"></i> Unit di gudang</p>
+  </div>
+
+  <!-- Penjualan Hari Ini -->
+  <div class="bg-white rounded-2xl p-5 border border-sky-100 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+    <div class="flex items-center justify-between gap-2">
+      <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Omset Hari Ini</p>
+      <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-600 text-base flex-shrink-0">
+        <i class="fa-solid fa-cash-register"></i>
+      </div>
+    </div>
+    <h3 class="text-xl xl:text-2xl font-black text-emerald-600 mt-2 tabular-nums whitespace-nowrap"><%= formatRupiah(stats.omsetHariIni) %></h3>
+    <p class="text-xs text-slate-500 font-medium mt-1.5"><i class="fa-regular fa-clock mr-1"></i> Update real-time</p>
+  </div>
+
+  <!-- Restock Pembelian Bulan Ini -->
+  <div class="bg-white rounded-2xl p-5 border border-sky-100 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+    <div class="flex items-center justify-between gap-2">
+      <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Pembelian Bulan Ini</p>
+      <div class="w-10 h-10 rounded-xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-600 text-base flex-shrink-0">
+        <i class="fa-solid fa-dolly"></i>
+      </div>
+    </div>
+    <h3 class="text-xl xl:text-2xl font-black text-rose-600 mt-2 tabular-nums whitespace-nowrap"><%= formatRupiah(stats.pembelianBulanIni) %></h3>
+    <p class="text-xs text-rose-500 font-medium mt-1.5"><i class="fa-solid fa-truck-ramp-box mr-1"></i> Belanja distributor</p>
+  </div>
+
+</div>
+
+<!-- GRID GRAFIK & NOTIFIKASI STOK -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+  
+  <!-- CHART PENJUALAN -->
+  <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-sky-100 shadow-sm flex flex-col">
+    <div class="flex items-center justify-between mb-4 flex-shrink-0">
+      <div>
+        <h4 class="text-base font-bold text-slate-800">Tren Penjualan 7 Hari Terakhir</h4>
+        <p class="text-xs text-slate-500">Performa transaksi kasir harian</p>
+      </div>
+      <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-xs font-bold">Grafik Harian</span>
+    </div>
+    <div class="flex-1 min-h-[280px] relative">
+      <canvas id="salesChart" data-chart="<%= chartData %>"></canvas>
+    </div>
+  </div>
+
+  <!-- ALERT STOK MENIPIS / HABIS -->
+  <div class="bg-white rounded-2xl p-6 border border-sky-100 shadow-sm flex flex-col justify-between">
+    <div>
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h4 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
+            <span>Peringatan Stok</span>
+          </h4>
+          <p class="text-xs text-slate-500">Bahan perlu segera di-restock</p>
+        </div>
+        <a href="/barang?status=menipis" class="text-xs font-bold text-sky-600 hover:text-sky-800">Lihat Semua</a>
+      </div>
+
+      <div class="space-y-3">
+        <% if (stokMenipis.length === 0) { %>
+          <div class="py-8 text-center text-slate-400">
+            <i class="fa-solid fa-circle-check text-emerald-500 text-3xl mb-2"></i>
+            <p class="text-xs font-medium">Seluruh material dalam kondisi aman.</p>
+          </div>
+        <% } else { %>
+          <% stokMenipis.forEach(item => { %>
+            <div class="p-3 rounded-xl border <%= item.stok <= 0 ? 'bg-rose-50/60 border-rose-200' : 'bg-amber-50/60 border-amber-200' %> flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-800 truncate"><%= item.nama_barang %></p>
+                <p class="text-[10px] text-slate-500">Sisa: <strong class="<%= item.stok <= 0 ? 'text-rose-600' : 'text-amber-700' %>"><%= item.stok %> <%= item.singkatan || '' %></strong> (Min. <%= item.stok_minimum %>)</p>
+              </div>
+              <div class="flex items-center gap-1.5 flex-shrink-0">
+                <% if (hasPermission('pembelian.create')) { %>
+                  <a href="/pembelian/create?barang_id=<%= item.id %>"
+                     class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-xs transition-colors"
+                     title="Langsung Restock Barang Ini">
+                    <i class="fa-solid fa-dolly text-[9px]"></i>
+                    <span>Restock</span>
+                  </a>
+                <% } else { %>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-black <%= item.stok <= 0 ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800' %>">
+                    <%= item.stok %> <%= item.singkatan || '' %>
+                  </span>
+                <% } %>
+              </div>
+            </div>
+          <% }); %>
+        <% } %>
+      </div>
+    </div>
+
+    <% if (hasPermission('pembelian.create')) { %>
+      <a href="/pembelian/create" class="mt-4 w-full py-2.5 px-4 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold text-center block transition-all shadow-sm">
+        <i class="fa-solid fa-plus mr-1"></i> Input Restock Barang Masuk
+      </a>
+    <% } %>
+  </div>
+
+</div>
+
+<!-- TRANSAKSI PENJUALAN TERBARU -->
+<div class="bg-white rounded-2xl border border-sky-100 shadow-sm overflow-hidden">
+  <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+    <div>
+      <h4 class="text-base font-bold text-slate-800">Transaksi Penjualan Terkini</h4>
+      <p class="text-xs text-slate-500">Aktivitas kasir kas masuk terbaru</p>
+    </div>
+    <a href="/penjualan" class="text-xs font-bold text-sky-600 hover:text-sky-800 flex items-center gap-1">
+      <span>Seluruh Riwayat</span>
+      <i class="fa-solid fa-arrow-right text-[10px]"></i>
+    </a>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-xs text-slate-600">
+      <thead class="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
+        <tr>
+          <th class="px-6 py-3.5">No. Faktur</th>
+          <th class="px-6 py-3.5">Tanggal</th>
+          <th class="px-6 py-3.5">Nama Pelanggan</th>
+          <th class="px-6 py-3.5">Petugas Kasir</th>
+          <th class="px-6 py-3.5 text-right">Total Transaksi</th>
+          <th class="px-6 py-3.5 text-center">Aksi</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        <% if (penjualanTerbaru.length === 0) { %>
+          <tr>
+            <td colspan="6" class="px-6 py-8 text-center text-slate-400">Belum ada transaksi penjualan terbaru.</td>
+          </tr>
+        <% } else { %>
+          <% penjualanTerbaru.forEach(tr => { %>
+            <tr class="hover:bg-slate-50/60 transition-colors">
+              <td class="px-6 py-4 font-bold text-sky-600">
+                <a href="/penjualan/<%= tr.id %>/receipt"><%= tr.no_faktur %></a>
+              </td>
+              <td class="px-6 py-4 text-slate-500"><%= formatTanggal(tr.tanggal) %></td>
+              <td class="px-6 py-4 font-semibold text-slate-800"><%= tr.nama_pembeli %></td>
+              <td class="px-6 py-4">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700">
+                  <i class="fa-solid fa-user-tie text-[9px] mr-1 text-slate-400"></i> <%= tr.nama_kasir || '-' %>
+                </span>
+              </td>
+              <td class="px-6 py-4 text-right font-black text-emerald-600"><%= formatRupiah(tr.total) %></td>
+              <td class="px-6 py-4 text-center">
+                <a href="/penjualan/<%= tr.id %>/receipt" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-lg text-xs font-bold transition-all">
+                  <i class="fa-solid fa-receipt text-xs"></i>
+                  <span>Nota</span>
+                </a>
+              </td>
+            </tr>
+          <% }); %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  // Render Chart.js
+  const ctx = document.getElementById('salesChart');
+  const chartRaw = JSON.parse(ctx?.dataset?.chart || '[]');
+  
+  if (ctx && chartRaw.length > 0) {
+    const labels = chartRaw.map(d => {
+      const dt = new Date(d.tgl);
+      return dt.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+    });
+    const dataPoints = chartRaw.map(d => Number(d.total));
+
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Omset Penjualan (Rp)',
+          data: dataPoints,
+          borderColor: '#0284c7',
+          backgroundColor: 'rgba(14, 165, 233, 0.12)',
+          tension: 0.35,
+          fill: true,
+          pointBackgroundColor: '#0284c7',
+          pointRadius: 4,
+          pointHoverRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              callback: function(value) {
+                return 'Rp ' + (value / 1000).toLocaleString() + 'k';
+              },
+              font: { family: 'Plus Jakarta Sans', size: 10 }
+            },
+            grid: { color: '#f1f5f9' }
+          },
+          x: {
+            grid: { display: false },
+            ticks: { font: { family: 'Plus Jakarta Sans', size: 10 } }
+          }
+        }
+      }
+    });
+  }
+</script>
+
+<%- include('../layouts/footer') %>
