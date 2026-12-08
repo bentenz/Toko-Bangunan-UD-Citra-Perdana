@@ -93,7 +93,7 @@
         </div>
         <div>
           <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Nama Pembeli</label>
-          <input type="text" id="posPembeli" value="Pelanggan Umum" placeholder="Nama..."
+          <input type="text" id="posPembeli" value="" placeholder="Pelanggan Umum (opsional)"
                  class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-sky-500">
         </div>
       </div>
@@ -461,7 +461,7 @@
     const btnText = document.getElementById('btnCheckoutText');
     const payloadItems = cart.map(it => ({ barang_id: it.id, qty: it.qty }));
     const noFaktur = document.getElementById('posFaktur').value;
-    const namaPembeli = document.getElementById('posPembeli').value || 'Pelanggan Umum';
+    const namaPembeli = document.getElementById('posPembeli').value.trim() || 'Pelanggan Umum';
 
     if (typeof window.snap === 'undefined') {
       alert('Midtrans Snap belum aktif. Pastikan MIDTRANS_SERVER_KEY & MIDTRANS_CLIENT_KEY di file .env sudah diisi lalu restart server.');
@@ -561,7 +561,7 @@
     }));
 
     document.getElementById('postFaktur').value = document.getElementById('posFaktur').value;
-    document.getElementById('postPembeli').value = document.getElementById('posPembeli').value;
+    document.getElementById('postPembeli').value = document.getElementById('posPembeli').value.trim() || 'Pelanggan Umum';
     document.getElementById('postMetode').value = selectedPaymentMethod;
     document.getElementById('postRef').value = document.getElementById('inputRefBayar')?.value || '';
     document.getElementById('postBayar').value = bayar;
