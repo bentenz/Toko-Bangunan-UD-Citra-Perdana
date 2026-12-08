@@ -1,5 +1,5 @@
 const express = require('express');
-const session = require('express-session');
+const cookieSession = require('cookie-session');
 const path = require('path');
 require('dotenv').config();
 
@@ -8,17 +8,20 @@ const { formatRupiah, formatTanggal, formatTanggalInput } = require('./helpers/f
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+app.set('trust proxy', 1);
+
 // Middleware Body Parser
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
-// Session
+// Stateless Signed Cookie Session (Kompatibel Vercel Serverless & Lokal)
 app.use(
-  session({
-    secret: process.env.SESSION_SECRET || 'uas_pemrograman_web_2026',
-    resave: false,
-    saveUninitialized: false,
-    cookie: { maxAge: 24 * 60 * 60 * 1000 } // 1 day
+  cookieSession({
+    name: 'citra_perdana_session',
+    keys: [process.env.SESSION_SECRET || 'uas_pemrograman_web_2026'],
+    maxAge: 24 * 60 * 60 * 1000, // 1 day
+    sameSite: 'lax',
+    secure: process.env.VERCEL === '1'
   })
 );
 
@@ -78,9 +81,13 @@ app.use((req, res) => {
   });
 });
 
-app.listen(PORT, () => {
-  console.log(`\n======================================================`);
-  console.log(`🏗️  Sistem Informasi Toko Bahan Bangunan (TB Citra Perdana)`);
-  console.log(`📡 Server berjalan di: http://localhost:${PORT}`);
-  console.log(`======================================================\n`);
-});
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`\n======================================================`);
+    console.log(`🏗️  Sistem Informasi Toko Bahan Bangunan (TB Citra Perdana)`);
+    console.log(`📡 Server berjalan di: http://localhost:${PORT}`);
+    console.log(`======================================================\n`);
+  });
+}
+
+module.exports = app;
