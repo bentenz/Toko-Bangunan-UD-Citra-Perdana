@@ -40,22 +40,22 @@
             <% transaksiList.forEach((t, idx) => { %>
               <tr class="hover:bg-slate-50/70 transition-colors">
                 <td class="px-5 py-4 text-center font-medium text-slate-400"><%= idx + 1 %></td>
-                <td class="px-5 py-4 font-mono font-bold text-sky-600">
+                <td class="px-5 py-4 font-mono font-bold text-sky-600 whitespace-nowrap">
                   <a href="/pembelian/<%= t.id %>/detail"><%= t.no_faktur %></a>
                 </td>
-                <td class="px-5 py-4 text-slate-500"><%= formatTanggal(t.tanggal) %></td>
-                <td class="px-5 py-4 font-semibold text-slate-800"><%= t.nama_supplier || 'Supplier Umum' %></td>
-                <td class="px-5 py-4">
+                <td class="px-5 py-4 text-slate-500 whitespace-nowrap"><%= formatTanggal(t.tanggal) %></td>
+                <td class="px-5 py-4 font-semibold text-slate-800 min-w-[180px]"><%= t.nama_supplier || 'Supplier Umum' %></td>
+                <td class="px-5 py-4 whitespace-nowrap">
                   <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700">
                     <%= t.nama_petugas || '-' %>
                   </span>
                 </td>
-                <td class="px-5 py-4 text-center">
+                <td class="px-5 py-4 text-center whitespace-nowrap">
                   <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700">
                     <%= t.total_item %> Macam
                   </span>
                 </td>
-                <td class="px-5 py-4 text-right font-black text-rose-600"><%= formatRupiah(t.total) %></td>
+                <td class="px-5 py-4 text-right font-black text-rose-600 whitespace-nowrap"><%= formatRupiah(t.total) %></td>
                 <td class="px-5 py-4 text-center">
                   <div class="flex items-center justify-center gap-1.5">
                     <a href="/pembelian/<%= t.id %>/detail" class="p-1.5 rounded-lg text-slate-400 hover:text-sky-600 hover:bg-sky-50 transition-colors" title="Lihat Bukti">

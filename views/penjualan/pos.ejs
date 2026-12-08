@@ -1,7 +1,7 @@
 <%- include('../layouts/header') %>
 
 <!-- MODERN INTERACTIVE POINT OF SALE (POS) -->
-<div class="flex flex-col lg:flex-row gap-5 lg:h-[calc(100vh-7.5rem)]">
+<div class="flex flex-col lg:flex-row gap-5 lg:h-[calc(100vh-7.5rem)] pb-20 lg:pb-0">
   
   <!-- LEFT: PRODUCT CATALOG GRID -->
   <div class="flex-1 flex flex-col min-w-0 bg-white rounded-2xl border border-sky-100 shadow-sm p-5 lg:h-full overflow-hidden">
@@ -35,7 +35,7 @@
     </div>
 
     <!-- Material Cards Grid (Scrollable) -->
-    <div class="flex-1 overflow-y-auto min-h-[380px] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 pt-2 pr-1 content-start" id="materialGrid">
+    <div class="flex-1 overflow-y-auto max-h-[52vh] lg:max-h-none min-h-[280px] grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 pt-2 pr-1 content-start" id="materialGrid">
       <% barangList.forEach(b => { %>
         <div class="material-card bg-slate-50/70 hover:bg-white border border-sky-100 hover:border-sky-500/50 rounded-2xl p-4 cursor-pointer transition-all hover:shadow-md flex flex-col justify-between group <%= b.stok <= 0 ? 'opacity-60 cursor-not-allowed pointer-events-none' : '' %>"
              data-id="<%= b.id %>"
@@ -72,7 +72,7 @@
   </div>
 
   <!-- RIGHT: CART & CHECKOUT DRAWER -->
-  <div class="w-full lg:w-[440px] xl:w-[470px] flex-shrink-0 bg-white rounded-2xl border border-sky-100 shadow-sm flex flex-col lg:h-full overflow-y-auto">
+  <div id="cartDrawer" class="w-full lg:w-[440px] xl:w-[470px] flex-shrink-0 bg-white rounded-2xl border border-sky-100 shadow-sm flex flex-col lg:h-full overflow-y-auto">
     
     <!-- Cart Header -->
     <div class="p-4 sm:p-5 border-b border-slate-100 flex-shrink-0">
@@ -213,6 +213,19 @@
 
   </div>
 
+</div>
+
+<!-- MOBILE STICKY BOTTOM BAR (QUICK JUMP TO CART) -->
+<div class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-sky-200 px-4 py-3 shadow-[0_-4px_20px_rgba(2,132,199,0.12)] flex items-center justify-between gap-3">
+  <div class="min-w-0">
+    <p class="text-[11px] font-bold text-slate-500"><span id="mobileCartCount">0</span> Item di Keranjang</p>
+    <p class="text-sm font-black text-sky-600 truncate" id="mobileCartTotal">Rp 0</p>
+  </div>
+  <button type="button" onclick="document.getElementById('cartDrawer').scrollIntoView({ behavior: 'smooth', block: 'start' })"
+          class="px-4 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold shadow-sm flex items-center gap-1.5 flex-shrink-0">
+    <i class="fa-solid fa-cart-shopping"></i>
+    <span>Keranjang &amp; Bayar</span>
+  </button>
 </div>
 
 <!-- HIDDEN FORM FOR CHECKOUT POST -->
@@ -366,6 +379,8 @@
         </div>`;
       document.getElementById('displaySubtotal').innerText = 'Rp 0';
       document.getElementById('displayTotal').innerText = 'Rp 0';
+      if (document.getElementById('mobileCartCount')) document.getElementById('mobileCartCount').innerText = '0';
+      if (document.getElementById('mobileCartTotal')) document.getElementById('mobileCartTotal').innerText = 'Rp 0';
       calculateChange();
       return;
     }
@@ -403,6 +418,9 @@
     container.innerHTML = html;
     document.getElementById('displaySubtotal').innerText = formatRupiah(total);
     document.getElementById('displayTotal').innerText = formatRupiah(total);
+    const totalQty = cart.reduce((s, it) => s + it.qty, 0);
+    if (document.getElementById('mobileCartCount')) document.getElementById('mobileCartCount').innerText = totalQty;
+    if (document.getElementById('mobileCartTotal')) document.getElementById('mobileCartTotal').innerText = formatRupiah(total);
     if (selectedPaymentMethod !== 'Tunai') {
       document.getElementById('inputBayar').value = total;
     }
